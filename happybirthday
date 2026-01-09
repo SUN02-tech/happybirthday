@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Happy Birthday Thanh Thùy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0; background-color: #000;
+            overflow: hidden; display: flex; justify-content: center;
+            align-items: center; height: 100vh; color: #ff69b4;
+            font-family: 'Press Start 2P', cursive, monospace;
+        }
+        #matrixCanvas { position: absolute; top: 0; left: 0; z-index: 1; opacity: 0.5; }
+        #heartCanvas { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+        #content { position: relative; z-index: 5; text-align: center; width: 100%; }
+        .countdown { font-size: 100px; text-shadow: 0 0 20px #ff69b4; }
+        .main-text { display: none; flex-direction: column; align-items: center; transition: all 1s ease; }
+        #hb-text { font-size: 40px; margin-bottom: 20px; transition: all 1s ease; text-shadow: 0 0 15px #ff69b4; }
+        #name-text { font-size: 60px; opacity: 0; transform: translateY(20px); transition: all 1s ease; color: #fff; text-shadow: 0 0 20px #ff1493; }
+        .shrink #hb-text { font-size: 20px; transform: translateY(-20px); }
+        .shrink #name-text { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+    <canvas id="heartCanvas"></canvas>
+
+    <div id="content">
+        <div id="countdown" class="countdown">3</div>
+        <div id="main-text" class="main-text">
+            <div id="hb-text">HAPPY BIRTHDAY</div>
+            <div id="name-text">THANH THÙY</div>
+        </div>
+    </div>
+
+    <script>
+        const mCanvas = document.getElementById('matrixCanvas');
+        const mCtx = mCanvas.getContext('2d');
+        const hCanvas = document.getElementById('heartCanvas');
+        const hCtx = hCanvas.getContext('2d');
+
+        mCanvas.width = hCanvas.width = window.innerWidth;
+        mCanvas.height = hCanvas.height = window.innerHeight;
+
+        // --- MATRIX EFFECT (GIỮ NGUYÊN) ---
+        const words = "HAPPYBIRTHDAY";
+        const fontSize = 16;
+        const columns = mCanvas.width / fontSize;
+        const drops = [];
+        for (let x = 0; x < columns; x++) drops[x] = 1;
+
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+            mCtx.fillStyle = '#ff69b4';
+            mCtx.font = fontSize + 'px Arial';
+            for (let i = 0; i < drops.length; i++) {
+                const text = words.charAt(Math.floor(Math.random() * words.length));
+                mCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > mCanvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // --- HEART EFFECT (KHÔI PHỤC THÔNG SỐ GỐC) ---
+        let hearts = [];
+        let heartRate = 0;
+        const wishes = ["luôn xinh đẹp", "học giỏi", "good luck!", "đậu nguyện vọng 1", "đậu nguyện vọng 1"];
+
+        class Heart {
+            constructor() {
+                this.x = Math.random() * hCanvas.width;
+                this.y = hCanvas.height + 10;
+                this.size = Math.random() * 15 + 5; // TRẢ LẠI KÍCH THƯỚC GỐC
+                this.speed = Math.random() * 3 + 1; // TRẢ LẠI TỐC ĐỘ GỐC
+                
+                // Quyết định hạt này là trái tim hay chữ (Mật độ chữ thấp để không làm rối)
+                this.isText = Math.random() < 0.2; 
+                this.wishText = wishes[Math.floor(Math.random() * wishes.length)];
+
+                let hue = Math.random() > 0.5 ? Math.random() * 20 : Math.random() * 50 + 300;
+                this.color = `hsl(${hue}, 100%, 65%)`;
+                this.opacity = 1;
+            }
+            draw() {
+                hCtx.fillStyle = this.color;
+                hCtx.globalAlpha = this.opacity;
+                if (this.isText) {
+                    // Chữ dùng font Times New Roman, kích thước nhỏ hơn tim một chút để tinh tế
+                    hCtx.font = `italic bold 13px 'Times New Roman', serif`;
+                    hCtx.fillText(this.wishText, this.x, this.y);
+                } else {
+                    hCtx.font = this.size + 'px Arial';
+                    hCtx.fillText('❤', this.x, this.y);
+                }
+            }
+            update() {
+                this.y -= this.speed;
+                this.opacity -= 0.005; // TRẢ LẠI TỐC ĐỘ MỜ DẦN GỐC
+            }
+        }
+
+        function handleHearts() {
+            hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+            if (heartRate > 0 && Math.random() < heartRate) {
+                hearts.push(new Heart());
+            }
+            hearts.forEach((h, i) => {
+                h.update();
+                h.draw();
+                if (h.opacity <= 0) hearts.splice(i, 1);
+            });
+            requestAnimationFrame(handleHearts);
+        }
+        handleHearts();
+
+        // --- LOGIC (GIỮ NGUYÊN) ---
+        let count = 3;
+        const timer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                document.getElementById('countdown').innerText = count;
+            } else if (count === 0) {
+                clearInterval(timer);
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('main-text').style.display = 'flex';
+                heartRate = 0.1; 
+
+                setTimeout(() => {
+                    document.getElementById('content').classList.add('shrink');
+                    heartRate = 0.5; // TRẢ LẠI MẬT ĐỘ GỐC (0.5)
+                }, 2000);
+            }
+        }, 1000);
+
+        window.onresize = () => {
+            mCanvas.width = hCanvas.width = window.innerWidth;
+            mCanvas.height = hCanvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+</html>
